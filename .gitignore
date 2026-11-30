@@ -1,0 +1,17 @@
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+coverage/
+android/.gradle/
+android/local.properties
+windows/flutter/ephemeral/
+secrets/
+*.iml
+
+# Pacotes gerados (APKs e builds empacotados)
+dist/
+
+# Config do IDE
+.idea/

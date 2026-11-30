@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp" android:background="#F0EAF8">
+    <TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="InkSync" android:textColor="#302146" android:textSize="16sp" android:maxLines="2" android:ellipsize="end" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/widget_open" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Abrir caderno" />
+        <Button android:id="@+id/widget_new" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Nova página" />
+    </LinearLayout>
+</LinearLayout>
