@@ -1,3 +1,4 @@
+import 'support/temporary_directory.dart';
 import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/gestures.dart';
@@ -214,7 +215,7 @@ void main() {
       for (var i = 0; i < 15; i++) {
         await tick(tester);
       }
-      await tester.runAsync(() => dir.delete(recursive: true));
+      await tester.runAsync(() => deleteTemporaryDirectory(dir));
       debugDefaultTargetPlatformOverride = null;
     }, timeout: const Timeout(Duration(seconds: 60)));
   }

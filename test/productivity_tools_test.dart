@@ -1,3 +1,4 @@
+import 'support/temporary_directory.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +25,23 @@ import 'package:inksync/src/workspace/reading_position.dart';
 import 'package:pdfrx/pdfrx.dart' as rx;
 import 'package:pdf/widgets.dart' as pw;
 
+class _ToolbarStorage extends NotebookStorage {
+  _ToolbarStorage(Directory directory)
+      : super(documentsDirectoryProvider: () async => directory);
+
+  int pendingReads = 0;
+
+  @override
+  Future<Map<String, Object?>> loadDeviceState(String key) async {
+    pendingReads++;
+    try {
+      return await super.loadDeviceState(key);
+    } finally {
+      pendingReads--;
+    }
+  }
+}
+
 Future<void> settleIO(WidgetTester tester) async {
   for (var i = 0; i < 30; i++) {
     await tester
@@ -44,7 +62,7 @@ void main() {
   });
   tearDown(() async {
     debugDefaultTargetPlatformOverride = null;
-    if (await directory.exists()) await directory.delete(recursive: true);
+    await deleteTemporaryDirectory(directory);
   });
   test('preferências locais serializam escritas e não entram no snapshot',
       () async {
@@ -347,14 +365,16 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     await tester.binding.setSurfaceSize(const Size(1000, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    final toolbarStorage = _ToolbarStorage(directory);
     ToolbarArrangement? current;
-    await tester.runAsync(() => storage.saveDeviceState('toolbar:android', {
-          'hidden': ['pen']
-        }));
+    await tester
+        .runAsync(() => toolbarStorage.saveDeviceState('toolbar:android', {
+              'hidden': ['pen']
+            }));
     await tester.pumpWidget(MaterialApp(
         home: Scaffold(
             body: ToolbarCustomization(
-                storage: storage,
+                storage: toolbarStorage,
                 builder: (context, settings, configure) {
                   current = settings;
                   return TextButton(
@@ -369,16 +389,25 @@ void main() {
         find.descendant(of: row, matching: find.byTooltip('Mover para antes')));
     await tester.pump();
     await tester.tap(find.text('Salvar'));
-    await settleIO(tester);
+    final deadline =
+        tester.binding.clock.fromNowBy(const Duration(seconds: 15));
+    while ((!current!.hidden.contains('image-select') ||
+            toolbarStorage.pendingReads > 0) &&
+        tester.binding.clock.now().isBefore(deadline)) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(toolbarStorage.pendingReads, 0);
     expect(current!.hidden, contains('image-select'));
     expect(current!.order.first, 'image-select');
     expect(
-        (await tester.runAsync(
-            () => storage.loadDeviceState('toolbar:windows')))!['hidden'],
+        (await tester.runAsync(() =>
+            toolbarStorage.loadDeviceState('toolbar:windows')))!['hidden'],
         contains('image-select'));
     expect(
-        (await tester.runAsync(
-            () => storage.loadDeviceState('toolbar:android')))!['hidden'],
+        (await tester.runAsync(() =>
+            toolbarStorage.loadDeviceState('toolbar:android')))!['hidden'],
         ['pen']);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

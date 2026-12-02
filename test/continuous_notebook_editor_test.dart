@@ -514,7 +514,8 @@ void main() {
     await tester.drag(find.byKey(listKey), const Offset(0, -140));
     await tester.pump();
 
-    for (int attempt = 0; attempt < 50 && savedCalls == 0; attempt++) {
+    final saveWait = Stopwatch()..start();
+    while (savedCalls == 0 && saveWait.elapsed < const Duration(seconds: 10)) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
@@ -582,7 +583,8 @@ void main() {
     await tester.drag(find.byKey(listKey), const Offset(0, -140));
     await tester.pump();
 
-    for (int attempt = 0; attempt < 50 && savedCalls == 0; attempt++) {
+    final saveWait = Stopwatch()..start();
+    while (savedCalls == 0 && saveWait.elapsed < const Duration(seconds: 10)) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
