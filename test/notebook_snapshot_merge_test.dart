@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inksync/src/model/ink_document.dart';
@@ -8,6 +10,23 @@ void main() {
   final DateTime baseTime = DateTime.utc(2026, 8, 29, 10);
   final DateTime localTime = DateTime.utc(2026, 8, 29, 11);
   final DateTime cloudTime = DateTime.utc(2026, 8, 29, 12);
+
+  test('rejeita páginas duplicadas sem sobrescrever conteúdo', () {
+    final snapshot = _snapshot(updatedAt: baseTime, documents: [
+      _document('page-main', baseTime, [_stroke('original')])
+    ]);
+    final payload = jsonDecode(snapshot.encode()) as Map<String, dynamic>;
+    final documents = payload['pages'] as List<dynamic>;
+    documents.add(_document('page-main', cloudTime, [_stroke('outro')]).toJson());
+    expect(() => NotebookSnapshot.decode(jsonEncode(payload)), throwsFormatException);
+  });
+
+  test('decodifica instantâneo válido sem perder conteúdo', () {
+    final snapshot = _snapshot(updatedAt: baseTime, documents: [
+      _document('page-main', baseTime, [_stroke('original')])
+    ]);
+    expect(NotebookSnapshot.decode(snapshot.encode()).hasSameContent(snapshot), isTrue);
+  });
 
   test('preserva folha personalizada ao receber traços mais recentes', () {
     const paper = PaperAppearance(
