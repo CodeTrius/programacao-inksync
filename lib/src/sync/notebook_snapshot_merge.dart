@@ -62,6 +62,9 @@ class NotebookSnapshot {
       final InkDocument document = InkDocument.decode(
         jsonEncode(Map<String, Object?>.from(value)),
       );
+      if (pages.containsKey(document.id)) {
+        throw FormatException('Página duplicada no instantâneo: ${document.id}');
+      }
       pages[document.id] = document;
     }
     for (final InkNotebook notebook in library.notebooks) {
